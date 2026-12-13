@@ -2,6 +2,16 @@
 
 All notable changes to gwp, a pure Rust gRPC wire protocol for GQL (ISO/IEC 39075) with clients in Rust, Python, JavaScript, Go and Java.
 
+## [0.5.1] - 2026-12-13
+
+Maintenance release: updates the dependencies this package ships. The last full release is [0.5.0](https://github.com/GrafeoDB/gwp/releases/tag/v0.5.0).
+
+### Dependencies
+
+- **google.golang.org/grpc v1.85.1**: updated from v1.85.0.
+- **grpc 1.86.0**: updated from 1.85.1.
+- **protobuf 4.37.0**: updated from 4.36.2.
+
 ## [0.5.0] - 2026-11-15
 
 Search parameters release: hybrid search takes `ef`, the beam width of its vector half, and the search parameter structs get constructors so a later field is not a breaking change. Breaking for Rust code that builds `VectorSearchParams`, `TextSearchParams` or `HybridSearchParams` as struct literals (use `new()` and the `with_*` setters) or destructures them without `..`, for `proto::HybridSearchRequest` literals without `..Default::default()`, and for builds below Rust 1.100. The wire format stays compatible: a 0.4 server ignores the new field, and a request from a 0.4 client arrives without `ef`.

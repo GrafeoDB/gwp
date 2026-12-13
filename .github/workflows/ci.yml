@@ -186,3 +186,16 @@ jobs:
       - name: Test
         run: mvn -B test
         working-directory: java
+
+  # The one check that a pull request needs before it can be merged
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [rust, msrv, python, js, go, java]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "A job that ran failed or was cancelled"
+          exit 1
+      - run: echo "Every job that ran passed"

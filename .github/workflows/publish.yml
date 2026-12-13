@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: arduino/setup-protoc@v3
+        with:
+          repo-token: ${{ github.token }} # anonymous requests run into GitHub's rate limit
 
       - uses: dtolnay/rust-toolchain@stable
 

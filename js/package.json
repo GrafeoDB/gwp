@@ -33,7 +33,7 @@
     "@grpc/grpc-js": "^1.14.7"
   },
   "devDependencies": {
-    "ts-proto": "2.24.3",
+    "ts-proto": "2.25.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0",
     "@types/node": "^22.20.5"

@@ -35,6 +35,10 @@ jobs:
       - name: Test
         run: cargo test
 
+      # the crates.io publish, without the upload
+      - name: Package
+        run: cargo publish --dry-run
+
       - name: Build test server
         run: cargo build --bin gwp-test-server --release
 
@@ -85,6 +89,12 @@ jobs:
       - name: Install
         run: pip install -e ".[dev]"
 
+      # the sdist and wheel the PyPI publish builds
+      - name: Build package
+        run: |
+          pip install build
+          python -m build
+
       - name: Ruff check
         run: ruff check .
 
@@ -125,6 +135,14 @@ jobs:
 
       - name: Install
         run: npm install
+
+      # the same tsc run the npm publish does, so a new TypeScript that breaks the build fails here first
+      - name: Build
+        run: npm run build
+
+      # the tarball the npm publish uploads
+      - name: Pack
+        run: npm pack --dry-run
 
       - name: Download test server
         uses: actions/download-artifact@v8
@@ -187,8 +205,9 @@ jobs:
       - name: Make test server executable
         run: chmod +x target/release/gwp-test-server
 
-      - name: Test
-        run: mvn -B test
+      # the Maven Central publish up to its jars (sources and javadoc), without signing and deploy
+      - name: Test and package
+        run: mvn -B verify -Dgpg.skip
         working-directory: java
 
   # The one check that a pull request needs before it can be merged

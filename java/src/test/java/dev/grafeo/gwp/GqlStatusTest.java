@@ -2,6 +2,15 @@ package dev.grafeo.gwp;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -217,5 +226,23 @@ class GqlStatusTest {
         }) {
             assertEquals('I', code.charAt(2), code);
         }
+    }
+
+    @Test
+    void codesMatchTheRustCrate() throws Exception {
+        String rust = Files.readString(Path.of("..", "src", "status.rs"));
+        Map<String, String> expected = new HashMap<>();
+        Matcher m = Pattern.compile("pub const (\\w+): &str = \"(\\w{5})\";").matcher(rust);
+        while (m.find()) {
+            expected.put(m.group(1), m.group(2));
+        }
+        Map<String, String> actual = new HashMap<>();
+        for (Field field : GqlStatus.class.getFields()) {
+            if (field.getType() == String.class && Modifier.isStatic(field.getModifiers())) {
+                actual.put(field.getName(), (String) field.get(null));
+            }
+        }
+        assertTrue(expected.size() > 100);
+        assertEquals(expected, actual);
     }
 }

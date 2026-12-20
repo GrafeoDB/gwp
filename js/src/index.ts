@@ -17,19 +17,7 @@ export {
   GqlStatusError,
 } from "./errors";
 
-export {
-  SUCCESS,
-  OMITTED_RESULT,
-  WARNING,
-  NO_DATA,
-  INVALID_SYNTAX,
-  GRAPH_TYPE_VIOLATION,
-  statusClass,
-  isSuccess,
-  isWarning,
-  isNoData,
-  isException,
-} from "./status";
+export * from "./status";
 
 export type {
   GqlNode,

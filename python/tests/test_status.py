@@ -1,5 +1,9 @@
 """Tests for GQLSTATUS helpers."""
 
+import re
+from pathlib import Path
+
+from gwp_py import status
 from gwp_py.status import (
     CATALOG_AND_DATA_STATEMENT_MIXING,
     DATABASE_UNAVAILABLE,
@@ -85,3 +89,18 @@ def test_non_iso_conditions_use_implementation_defined_subclasses():
         GRAPH_DEPENDS_ON_SCHEMA,
     ):
         assert code[2] == "I", code
+
+
+RUST_CODE = re.compile(r'pub const (\w+): &str = "(\w{5})";')
+
+
+def test_codes_match_the_rust_crate():
+    rust = Path(__file__).resolve().parents[2] / "src" / "status.rs"
+    expected = dict(RUST_CODE.findall(rust.read_text(encoding="utf-8")))
+    actual = {
+        name: value
+        for name, value in vars(status).items()
+        if name.isupper() and isinstance(value, str)
+    }
+    assert len(expected) > 100
+    assert actual == expected

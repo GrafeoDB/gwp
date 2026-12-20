@@ -2,7 +2,7 @@
 
 All notable changes to gwp, a pure Rust gRPC wire protocol for GQL (ISO/IEC 39075) with clients in Rust, Python, JavaScript, Go and Java.
 
-## [0.5.3] - Unreleased
+## [0.5.3] - 2026-12-20
 
 Maintenance release: `gwp-js` 0.5.2 never reached npm, because its build failed on TypeScript 7.1, so 0.5.3 is the first npm release since 0.5.1. The JavaScript and Go clients now carry every status code the other bindings have. In those two clients a class 03 (informational) status is no longer an exception, as in Rust, Python and Java.
 

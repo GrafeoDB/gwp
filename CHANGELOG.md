@@ -2,6 +2,15 @@
 
 All notable changes to gwp, a pure Rust gRPC wire protocol for GQL (ISO/IEC 39075) with clients in Rust, Python, JavaScript, Go and Java.
 
+## [0.5.2] - Unreleased
+
+Status codes release: gwp names a code for an unavailable database and one for a timeout, so a server no longer has to send either as a syntax error. Nothing breaks; `25I03` is the only code whose gRPC code differs from the rest of its class.
+
+### Added
+
+- **An unavailable database has a code**: `status::DATABASE_UNAVAILABLE` is `08I01`, an implementation-defined subclass of class 08 (connection exception), sent as gRPC `UNAVAILABLE` like the rest of the class, so a client can retry the call later. The Python and Java bindings have the same constant.
+- **A timeout has a code**: `status::TRANSACTION_TIMEOUT` is `25I03`, for a statement or transaction that ran past the server's time limit, sent as gRPC `DEADLINE_EXCEEDED` instead of `FAILED_PRECONDITION`. The Python and Java bindings have the same constant.
+
 ## [0.5.1] - 2026-12-13
 
 Maintenance release: updates the dependencies this package ships. The last full release is [0.5.0](https://github.com/GrafeoDB/gwp/releases/tag/v0.5.0).

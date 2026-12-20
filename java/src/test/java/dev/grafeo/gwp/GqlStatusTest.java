@@ -207,8 +207,10 @@ class GqlStatusTest {
     void nonIsoConditionsUseImplementationDefinedSubclasses() {
         for (String code : new String[] {
                 GqlStatus.INVALID_ELEMENT_ID,
+                GqlStatus.DATABASE_UNAVAILABLE,
                 GqlStatus.NO_ACTIVE_TRANSACTION,
                 GqlStatus.TRANSACTION_FAILED_STATE,
+                GqlStatus.TRANSACTION_TIMEOUT,
                 GqlStatus.DUPLICATE_DEFINITION,
                 GqlStatus.PROCEDURE_NOT_FOUND,
                 GqlStatus.GRAPH_DEPENDS_ON_SCHEMA,

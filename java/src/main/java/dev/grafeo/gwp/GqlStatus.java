@@ -71,6 +71,9 @@ public final class GqlStatus {
     /** Transaction resolution unknown. */
     public static final String TRANSACTION_RESOLUTION_UNKNOWN = "08007";
 
+    /** Database unavailable (implementation-defined): sent as gRPC UNAVAILABLE. */
+    public static final String DATABASE_UNAVAILABLE = "08I01";
+
     // ========================================================================
     // Data exceptions (class 22)
     // ========================================================================
@@ -252,6 +255,9 @@ public final class GqlStatus {
 
     /** GQL-transaction in failed state (implementation-defined). */
     public static final String TRANSACTION_FAILED_STATE = "25I02";
+
+    /** Statement or transaction timeout (implementation-defined): sent as gRPC DEADLINE_EXCEEDED. */
+    public static final String TRANSACTION_TIMEOUT = "25I03";
 
     // ========================================================================
     // Transaction termination (class 2D)

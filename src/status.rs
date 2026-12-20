@@ -64,6 +64,11 @@ pub const CONNECTION_EXCEPTION: &str = "08000";
 /// Transaction resolution unknown.
 pub const TRANSACTION_RESOLUTION_UNKNOWN: &str = "08007";
 
+/// Database unavailable (implementation-defined): the database is closed,
+/// restoring or shutting down. Sent as gRPC `UNAVAILABLE`, like the rest of
+/// class 08, so a client can retry the call later.
+pub const DATABASE_UNAVAILABLE: &str = "08I01";
+
 // ============================================================================
 // Data exceptions (class 22)
 // ============================================================================
@@ -249,6 +254,12 @@ pub const NO_ACTIVE_TRANSACTION: &str = "25I01";
 
 /// GQL-transaction in failed state (implementation-defined).
 pub const TRANSACTION_FAILED_STATE: &str = "25I02";
+
+/// Timeout (implementation-defined): the statement or its GQL-transaction
+/// did not finish within the server's time limit. Sent as gRPC
+/// `DEADLINE_EXCEEDED`, not `FAILED_PRECONDITION` like the rest of class 25;
+/// the work may still have taken effect.
+pub const TRANSACTION_TIMEOUT: &str = "25I03";
 
 // ============================================================================
 // Transaction termination (class 2D)
@@ -707,6 +718,15 @@ mod tests {
     fn connection_exception_is_exception() {
         assert!(is_exception(CONNECTION_EXCEPTION));
         assert!(is_exception(TRANSACTION_RESOLUTION_UNKNOWN));
+        assert!(is_exception(DATABASE_UNAVAILABLE));
+    }
+
+    #[test]
+    fn timeout_and_unavailable_codes() {
+        assert_eq!(DATABASE_UNAVAILABLE, "08I01");
+        assert_eq!(class(DATABASE_UNAVAILABLE), class(CONNECTION_EXCEPTION));
+        assert_eq!(TRANSACTION_TIMEOUT, "25I03");
+        assert!(is_exception(TRANSACTION_TIMEOUT));
     }
 
     #[test]
@@ -740,8 +760,10 @@ mod tests {
             INVALID_LABEL_VALUE,
             INVALID_ELEMENT_TYPE,
             INCOMPATIBLE_RECORD_FIELD_TYPES,
+            DATABASE_UNAVAILABLE,
             NO_ACTIVE_TRANSACTION,
             TRANSACTION_FAILED_STATE,
+            TRANSACTION_TIMEOUT,
             DUPLICATE_DEFINITION,
             AMBIGUOUS_REFERENCE,
             UNSUPPORTED_FEATURE,

@@ -2,6 +2,7 @@
 
 from gwp_py.status import (
     CATALOG_AND_DATA_STATEMENT_MIXING,
+    DATABASE_UNAVAILABLE,
     DUPLICATE_DEFINITION,
     EDGES_STILL_EXIST,
     GRAPH_DEPENDS_ON_SCHEMA,
@@ -17,6 +18,7 @@ from gwp_py.status import (
     PROCEDURE_NOT_FOUND,
     SUCCESS,
     TRANSACTION_FAILED_STATE,
+    TRANSACTION_TIMEOUT,
     VISUALLY_CONFUSABLE_IDENTIFIERS,
     WARNING,
     is_exception,
@@ -74,8 +76,10 @@ def test_codes_follow_iso_table_8():
 def test_non_iso_conditions_use_implementation_defined_subclasses():
     for code in (
         INVALID_ELEMENT_ID,
+        DATABASE_UNAVAILABLE,
         NO_ACTIVE_TRANSACTION,
         TRANSACTION_FAILED_STATE,
+        TRANSACTION_TIMEOUT,
         DUPLICATE_DEFINITION,
         PROCEDURE_NOT_FOUND,
         GRAPH_DEPENDS_ON_SCHEMA,

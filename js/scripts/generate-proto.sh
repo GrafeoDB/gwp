@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Regenerates src/generated from ../proto with the ts-proto that package.json
+# pins. Needs protoc on PATH and `npm install` first; run it as
+# `npm run generate` (on Windows: `PLUGIN_EXT=.cmd npm run generate`).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -8,7 +11,6 @@ OUT_DIR="$ROOT/src/generated"
 
 mkdir -p "$OUT_DIR"
 
-# PLUGIN_EXT=.cmd bash scripts/generate-proto.sh runs it on Windows
 protoc \
   --plugin="protoc-gen-ts_proto=$ROOT/node_modules/.bin/protoc-gen-ts_proto${PLUGIN_EXT:-}" \
   --ts_proto_out="$OUT_DIR" \

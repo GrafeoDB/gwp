@@ -126,6 +126,10 @@ jobs:
       - name: Install
         run: npm install
 
+      # the same tsc run the npm publish does, so a new TypeScript that breaks the build fails here first
+      - name: Build
+        run: npm run build
+
       - name: Download test server
         uses: actions/download-artifact@v8
         with:

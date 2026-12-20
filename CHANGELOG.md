@@ -2,6 +2,19 @@
 
 All notable changes to gwp, a pure Rust gRPC wire protocol for GQL (ISO/IEC 39075) with clients in Rust, Python, JavaScript, Go and Java.
 
+## [0.5.3] - Unreleased
+
+Maintenance release: `gwp-js` 0.5.2 never reached npm, because its build failed on TypeScript 7.1, so 0.5.3 is the first npm release since 0.5.1. The JavaScript and Go clients now carry every status code the other bindings have. In those two clients a class 03 (informational) status is no longer an exception, as in Rust, Python and Java.
+
+### Added
+
+- **The JavaScript and Go clients have every status code**: `gwp-js` exports all 108 constants of the Rust `status` module under the same names, such as `DATABASE_UNAVAILABLE` (`08I01`) and `TRANSACTION_TIMEOUT` (`25I03`), and the Go module has them in Go style, such as `DatabaseUnavailable`, `TransactionTimeout` and `InvalidElementID`. Both had 6 before.
+
+### Fixed
+
+- **`gwp-js` builds on TypeScript 7.1**: the generated protobuf stubs no longer use ts-proto's `Exact` helper, which TypeScript 7.1 rejects (TS2344, TS2536); the npm publish of 0.5.2 failed on it.
+- **An informational status is not an exception in JavaScript and Go**: `isException` and `IsException` return `false` for class 03 and for codes shorter than two characters, as the other bindings do, so starting, committing or rolling back a transaction no longer fails with `GqlStatusError` on such a status.
+
 ## [0.5.2] - 2026-12-20
 
 Status codes release: gwp names a code for an unavailable database and one for a timeout, so a server no longer has to send either as a syntax error. Nothing breaks; `25I03` is the only code whose gRPC code differs from the rest of its class.

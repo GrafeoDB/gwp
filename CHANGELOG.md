@@ -2,7 +2,7 @@
 
 All notable changes to gwp, a pure Rust gRPC wire protocol for GQL (ISO/IEC 39075) with clients in Rust, Python, JavaScript, Go and Java.
 
-## [0.5.2] - Unreleased
+## [0.5.2] - 2026-12-20
 
 Status codes release: gwp names a code for an unavailable database and one for a timeout, so a server no longer has to send either as a syntax error. Nothing breaks; `25I03` is the only code whose gRPC code differs from the rest of its class.
 

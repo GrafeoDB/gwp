@@ -53,9 +53,12 @@ pub enum GqlError {
 /// sent as a gRPC error.
 pub const GQL_STATUS_METADATA_KEY: &str = "gql-status";
 
-/// The gRPC code a GQLSTATUS class is sent with.
-fn grpc_code_for_class(class: &str) -> tonic::Code {
-    match class {
+/// The gRPC code a GQLSTATUS is sent with: by its class, except a timeout.
+fn grpc_code_for(code: &str) -> tonic::Code {
+    if code == crate::status::TRANSACTION_TIMEOUT {
+        return tonic::Code::DeadlineExceeded;
+    }
+    match crate::status::class(code) {
         "08" => tonic::Code::Unavailable,
         "22" | "42" => tonic::Code::InvalidArgument,
         "25" | "2D" | "G1" | "G2" => tonic::Code::FailedPrecondition,
@@ -124,15 +127,20 @@ impl GqlError {
     /// Convert this error to a `tonic::Status` for `SessionService` responses.
     ///
     /// Maps crate errors to appropriate gRPC status codes. A
-    /// [`GqlError::Status`] gets its gRPC code from the GQLSTATUS class:
+    /// [`GqlError::Status`] gets its gRPC code from the GQLSTATUS class,
+    /// except a timeout:
     ///
     /// | Class | gRPC code |
     /// |-------|-----------|
-    /// | `08` | `UNAVAILABLE` |
+    /// | `08` (such as `08I01`, [`DATABASE_UNAVAILABLE`]) | `UNAVAILABLE` |
     /// | `22`, `42` | `INVALID_ARGUMENT` |
+    /// | `25I03` ([`TRANSACTION_TIMEOUT`], a code, not a class) | `DEADLINE_EXCEEDED` |
     /// | `25`, `2D`, `G1`, `G2` | `FAILED_PRECONDITION` |
     /// | `40` | `ABORTED` |
     /// | any other | `INTERNAL` |
+    ///
+    /// [`DATABASE_UNAVAILABLE`]: crate::status::DATABASE_UNAVAILABLE
+    /// [`TRANSACTION_TIMEOUT`]: crate::status::TRANSACTION_TIMEOUT
     ///
     /// and carries its code in the `gql-status` metadata entry
     /// ([`GQL_STATUS_METADATA_KEY`]), which the client turns back into a
@@ -155,7 +163,7 @@ impl GqlError {
             Self::Backend { source } => tonic::Status::internal(source.to_string()),
             Self::Status { status } => {
                 let mut grpc = tonic::Status::new(
-                    grpc_code_for_class(crate::status::class(&status.code)),
+                    grpc_code_for(&status.code),
                     format!("{}: {}", status.code, status.message),
                 );
                 // A code that is not valid metadata (it came from the backend
@@ -240,9 +248,15 @@ mod tests {
         use crate::status;
         for (code, expected) in [
             (status::CONNECTION_EXCEPTION, tonic::Code::Unavailable),
+            (status::DATABASE_UNAVAILABLE, tonic::Code::Unavailable),
             (status::DIVISION_BY_ZERO, tonic::Code::InvalidArgument),
             (status::INVALID_SYNTAX, tonic::Code::InvalidArgument),
+            (status::TRANSACTION_TIMEOUT, tonic::Code::DeadlineExceeded),
             (status::ACTIVE_TRANSACTION, tonic::Code::FailedPrecondition),
+            (
+                status::TRANSACTION_FAILED_STATE,
+                tonic::Code::FailedPrecondition,
+            ),
             (
                 status::INVALID_TRANSACTION_TERMINATION,
                 tonic::Code::FailedPrecondition,
@@ -274,6 +288,15 @@ mod tests {
         let status = back.gql_status().expect("a GqlError::Status");
         assert_eq!(status.code, "25G01");
         assert_eq!(status.message, "transaction open");
+    }
+
+    #[test]
+    fn timeout_and_unavailable_round_trip_through_grpc() {
+        use crate::status::{DATABASE_UNAVAILABLE, TRANSACTION_TIMEOUT};
+        for code in [TRANSACTION_TIMEOUT, DATABASE_UNAVAILABLE] {
+            let back = GqlError::from(GqlError::status(code, "boom").to_grpc_status());
+            assert_eq!(back.gql_status().expect("a GqlError::Status").code, code);
+        }
     }
 
     #[test]

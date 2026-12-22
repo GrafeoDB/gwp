@@ -44,7 +44,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <grpc.version>1.86.0</grpc.version>
-        <protobuf.version>4.37.0</protobuf.version>
+        <protobuf.version>4.37.1</protobuf.version>
         <protoc.version>4.36.2</protoc.version>
         <junit.version>6.1.3</junit.version>
         <mockito.version>5.25.0</mockito.version>

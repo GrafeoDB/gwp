@@ -1,4 +1,9 @@
-# GWP
+<picture>
+  <source media="(max-width: 556px) and (prefers-color-scheme: dark), (min-width: 768px) and (max-width: 844px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GrafeoDB/gwp/main/.github/readme/header-narrow-dark.svg">
+  <source media="(max-width: 556px), (min-width: 768px) and (max-width: 844px)" srcset="https://raw.githubusercontent.com/GrafeoDB/gwp/main/.github/readme/header-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GrafeoDB/gwp/main/.github/readme/header-dark.svg">
+  <img alt="gwp: A gRPC wire protocol for GQL (ISO/IEC 39075), with clients in 5 languages." src="https://raw.githubusercontent.com/GrafeoDB/gwp/main/.github/readme/header-light.svg" width="100%">
+</picture>
 
 A standalone, pure Rust gRPC wire protocol for [GQL (ISO/IEC 39075)](https://www.iso.org/standard/76120.html) - the international standard query language for property graphs.
 
